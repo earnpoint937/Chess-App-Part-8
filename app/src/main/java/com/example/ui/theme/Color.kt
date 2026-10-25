@@ -1,0 +1,68 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Light Palette — Warm Stone & Dark Architectural Slate
+val LightBackground = Color(0xFFF7F6F2)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFEDEAE3)
+val LightSurfaceContainer = Color(0xFFF1EFE9)
+val LightPrimary = Color(0xFF23303E)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFDCE4EC)
+val LightOnPrimaryContainer = Color(0xFF16202B)
+val LightSecondary = Color(0xFF52606D)
+val LightOnSecondary = Color(0xFFFFFFFF)
+val LightSecondaryContainer = Color(0xFFE3E8EE)
+val LightOnSecondaryContainer = Color(0xFF24303B)
+val LightOnBackground = Color(0xFF1A2026)
+val LightOnSurface = Color(0xFF1A2026)
+val LightOnSurfaceVariant = Color(0xFF5B646E)
+val LightOutline = Color(0xFFD5D1C8)
+val LightOutlineVariant = Color(0xFFE5E2DA)
+
+// Dark Palette — Calm Charcoal Slate & Soft Ivory
+val DarkBackground = Color(0xFF12161B)
+val DarkSurface = Color(0xFF1A2027)
+val DarkSurfaceVariant = Color(0xFF252D36)
+val DarkSurfaceContainer = Color(0xFF1F262E)
+val DarkPrimary = Color(0xFFD6E0EA)
+val DarkOnPrimary = Color(0xFF16202B)
+val DarkPrimaryContainer = Color(0xFF2E3C4B)
+val DarkOnPrimaryContainer = Color(0xFFEAF0F6)
+val DarkSecondary = Color(0xFF9FB0C0)
+val DarkOnSecondary = Color(0xFF1A242E)
+val DarkSecondaryContainer = Color(0xFF293440)
+val DarkOnSecondaryContainer = Color(0xFFD7E2EC)
+val DarkOnBackground = Color(0xFFECEEEF)
+val DarkOnSurface = Color(0xFFECEEEF)
+val DarkOnSurfaceVariant = Color(0xFF9AA4AE)
+val DarkOutline = Color(0xFF343E49)
+val DarkOutlineVariant = Color(0xFF283039)
+
+// Classic Slate Board Theme Colors (distinct from proprietary third-party greens)
+val BoardLightSquareLightMode = Color(0xFFEBE6DA)
+val BoardDarkSquareLightMode = Color(0xFF8C9BA8)
+val BoardLightSquareDarkMode = Color(0xFFD0CBC0)
+val BoardDarkSquareDarkMode = Color(0xFF526170)
+
+// Evaluation Bar Colors - High contrast pure white and dark charcoal/black
+val EvalWhiteFill = Color(0xFFFFFFFF)
+val EvalBlackFill = Color(0xFF161512)
+
+// Restrained Move Quality Accents (paired with symbols so meaning never relies on color alone)
+val QualityBrilliant = Color(0xFF2A9D8F)
+val QualityGreat = Color(0xFF4A7C9B)
+val QualityBest = Color(0xFF528C65)
+val QualityExcellent = Color(0xFF639A67)
+val QualityGood = Color(0xFF78927B)
+val QualityBook = Color(0xFFC49C6B)
+val QualityInaccuracy = Color(0xFFC89B3C)
+val QualityMistake = Color(0xFFD47A39)
+val QualityMiss = Color(0xFFC95B4B)
+val QualityBlunder = Color(0xFFB83B3B)
+
+// Arrow colors (PRD: semi-transparent blue #4AA3DF, orange #F5A623, no green arrows)
+val ArrowBlue = Color(0xCC4AA3DF)
+val ArrowOrange = Color(0xCCF5A623)
+val ArrowContinuationLight = Color(0x804AA3DF)

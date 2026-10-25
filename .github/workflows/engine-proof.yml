@@ -1,0 +1,122 @@
+name: Engine Proof
+
+on:
+  workflow_dispatch:
+
+jobs:
+  engine-proof:
+    name: Stockfish Engine Proof
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1) Download arm64
+        continue-on-error: true
+        run: |
+          curl -fL -o arm64.tar.gz https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-arm64-universal.tar.gz
+          ls -lh arm64.tar.gz
+
+      - name: 2) Download armv7
+        continue-on-error: true
+        run: |
+          URL1="https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-armv7-neon.tar.gz"
+          URL2="https://github.com/official-stockfish/Stockfish/releases/latest/download/stockfish-android-armv7-neon.tar.gz"
+          echo "Trying URL 1: $URL1"
+          if curl -fL -w '%{url_effective}\n' -o armv7.tar.gz "$URL1"; then
+            echo "URL worked: $URL1"
+          else
+            echo "URL 1 failed, trying URL 2: $URL2"
+            if curl -fL -w '%{url_effective}\n' -o armv7.tar.gz "$URL2"; then
+              echo "URL worked: $URL2"
+            else
+              echo "Both URLs failed"
+            fi
+          fi
+          ls -lh armv7.tar.gz || true
+
+      - name: 3) Extract each tar.gz into its own folder
+        continue-on-error: true
+        run: |
+          mkdir -p arm64 armv7
+          tar -xvf arm64.tar.gz -C arm64 || true
+          tar -xvf armv7.tar.gz -C armv7 || true
+          echo "=== ls -lR arm64 ==="
+          ls -lR arm64
+          echo "=== sha256sum of arm64 files ==="
+          find arm64 -type f -exec sha256sum {} +
+          echo "=== ls -lR armv7 ==="
+          ls -lR armv7
+          echo "=== sha256sum of armv7 files ==="
+          find armv7 -type f -exec sha256sum {} +
+
+      - name: 4) Download the network
+        continue-on-error: true
+        run: |
+          curl -fL -o net.nnue https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
+          ls -l net.nnue
+          sha256sum net.nnue
+
+      - name: 5) Check if net.nnue is embedded inside binaries with Python
+        continue-on-error: true
+        run: |
+          python3 - << 'EOF'
+          import os
+
+          def get_largest_file(folder):
+              largest_path = None
+              largest_size = -1
+              if not os.path.exists(folder):
+                  return None, -1
+              for root, _, files in os.walk(folder):
+                  for f in files:
+                      p = os.path.join(root, f)
+                      try:
+                          sz = os.path.getsize(p)
+                          if sz > largest_size:
+                              largest_size = sz
+                              largest_path = p
+                      except Exception:
+                          pass
+              return largest_path, largest_size
+
+          if not os.path.exists("net.nnue"):
+              print("net.nnue does not exist!")
+              exit(0)
+
+          with open("net.nnue", "rb") as f:
+              net = f.read()
+
+          print(f"Loaded net.nnue: {len(net)} bytes")
+
+          for folder in ["arm64", "armv7"]:
+              path, sz = get_largest_file(folder)
+              print(f"\n==============================")
+              print(f"Folder: {folder}")
+              if not path:
+                  print(f"No files found in {folder}/")
+                  continue
+              print(f"Path: {path}")
+              print(f"Size: {sz} bytes")
+              with open(path, "rb") as f:
+                  data = f.read()
+              offset = data.find(net)
+              if offset != -1:
+                  print(f"FOUND at offset {offset}")
+              else:
+                  print("NOT FOUND")
+          EOF
+
+      - name: 6) Download the source and inspect Makefile & embed flags
+        continue-on-error: true
+        run: |
+          curl -fL -o src.tar.gz https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.tar.gz
+          tar -xzf src.tar.gz
+          ROOT_DIR=$(tar -tzf src.tar.gz | head -1 | cut -f1 -d"/")
+          if [ -d "$ROOT_DIR/src" ]; then
+            ln -s "$ROOT_DIR/src" src 2>/dev/null || cp -r "$ROOT_DIR/src" ./src
+          fi
+          echo "=== grep NNUE_EMBEDDING_OFF ==="
+          grep -rn "NNUE_EMBEDDING_OFF" src | head -20
+          echo "=== grep EvalFile ==="
+          grep -rn "EvalFile" src | head -30
+          echo "=== grep armv7 or ndk in src/Makefile ==="
+          grep -n "armv7\|ndk" src/Makefile | head -40

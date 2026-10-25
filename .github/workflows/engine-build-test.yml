@@ -1,0 +1,39 @@
+name: Engine Build Test
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get source and check NDK
+        run: |
+          curl -fL -o src.tar.gz https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.tar.gz
+          tar -xzf src.tar.gz
+          echo "NDK: $ANDROID_NDK_LATEST_HOME"
+          ls "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -50
+      - name: Build 64-bit
+        run: |
+          set -x
+          export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          cd Stockfish-sf_19/src
+          CXXFLAGS="-DNNUE_EMBEDDING_OFF" make -j2 build ARCH=armv8 COMP=ndk
+          cp stockfish /home/runner/stockfish-arm64
+          make clean
+          ls -l /home/runner/stockfish-arm64
+          file /home/runner/stockfish-arm64 || true
+      - name: Build 32-bit
+        run: |
+          set -x
+          export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          cd Stockfish-sf_19/src
+          CXXFLAGS="-DNNUE_EMBEDDING_OFF" make -j2 build ARCH=armv7-neon COMP=ndk
+          cp stockfish /home/runner/stockfish-armv7
+          ls -l /home/runner/stockfish-armv7
+          file /home/runner/stockfish-armv7 || true
+      - name: Upload both programs
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-test-binaries
+          path: |
+            /home/runner/stockfish-arm64
+            /home/runner/stockfish-armv7

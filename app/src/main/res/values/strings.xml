@@ -1,0 +1,95 @@
+<resources>
+    <string name="app_name">Chess Analysis</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Chess Analysis</string>
+    <string name="home_subtitle">Offline-first board review and local engine analysis</string>
+    <string name="action_analyze_game">Analyze a Game</string>
+    <string name="action_start_analysis">Start Analysis</string>
+    <string name="credits_allowance_label">1 free analysis credit available</string>
+    <string name="recent_games_title">Recent Games</string>
+    <string name="filter_all_games">All Games</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="recent_games_empty_title">No recent games yet</string>
+    <string name="recent_games_empty_body">Import a PGN game to review moves and positions here.</string>
+    <string name="favorites_empty_title">No favorite games yet</string>
+    <string name="favorites_empty_body">Mark any imported game with the heart icon to keep it in Favorites.</string>
+
+    <!-- Credits & Ads Screen -->
+    <string name="credits_screen_title">Credits &amp; Ads</string>
+    <string name="credits_balance_label">Available Analysis Credits</string>
+    <string name="credits_policy_title">How Analysis Credits Work</string>
+    <string name="credits_policy_free_allowance">You start with 1 free engine analysis credit. Importing PGNs, playing moves on the board, and navigating games are always free.</string>
+    <string name="credits_policy_consumption">A credit is used only when running full engine analysis on a game or position.</string>
+    <string name="credits_policy_fallback">If a rewarded ad cannot load or offline mode is active, 1 fallback credit is granted automatically so you are never blocked.</string>
+    <string name="action_watch_rewarded_ad">Watch Rewarded Ad (+1 Credit)</string>
+
+    <!-- Saved Game Actions & Delete Confirmation -->
+    <string name="action_favorite_add">Save to favorites</string>
+    <string name="action_favorite_remove">Remove from favorites</string>
+    <string name="action_delete_game">Delete game</string>
+    <string name="delete_game_dialog_title">Remove Game</string>
+    <string name="delete_game_standard_message">Remove this game from Recent Games? Its Favorite status is not set, so it will be deleted from device storage.</string>
+    <string name="delete_game_favorite_in_recent_message">This game is saved in Favorites. You can remove it from Recent Games while keeping it in Favorites, or delete it everywhere including Favorites.</string>
+    <string name="delete_game_favorite_only_message">Delete this game permanently? This will also remove it from your Favorites.</string>
+    <string name="action_remove_recent_only">Remove from Recent</string>
+    <string name="action_delete_everywhere">Delete Everywhere</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Analyze a Game Sheet -->
+    <string name="sheet_analyze_game_title">Analyze a Game</string>
+    <string name="sheet_analyze_game_subtitle">Load a finished game from PGN text or a local .pgn file</string>
+    <string name="option_paste_pgn">Paste PGN</string>
+    <string name="option_paste_pgn_desc">Paste standard PGN text from clipboard</string>
+    <string name="option_import_pgn_file">Import PGN File</string>
+    <string name="option_import_pgn_file_desc">Select a .pgn file from device storage</string>
+    <string name="pgn_input_label">PGN Text</string>
+    <string name="pgn_input_hint">[Event \"...\"]\n1. e4 e5 2. Nf3 Nc6 ...</string>
+    <string name="action_load_pgn_game">Analyze Game</string>
+    <string name="action_select_pgn_file">Choose .pgn File</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Analysis Screen -->
+    <string name="analysis_title">Analysis</string>
+    <string name="analysis_starting_position">Starting position</string>
+    <string name="analysis_eval_neutral">—</string>
+    <string name="move_list_empty">No moves played yet</string>
+    <string name="nav_first_desc">First move</string>
+    <string name="nav_prev_desc">Previous move</string>
+    <string name="nav_next_desc">Next move</string>
+    <string name="nav_last_desc">Last move</string>
+    <string name="flip_board_desc">Flip board orientation</string>
+    <string name="promotion_dialog_title">Choose Promotion Piece</string>
+    <string name="control_show_best_move">Show Best Move</string>
+    <string name="control_engine_analysis">Engine Analysis</string>
+    <string name="engine_not_configured_message">No chess engine configured. Select a local engine in Settings to run analysis.</string>
+    <string name="action_configure_engine">Configure Engine</string>
+    <string name="game_review_title">Game Review</string>
+    <string name="game_review_empty_summary">Run engine analysis on a game to generate a move review summary.</string>
+    <string name="game_review_expand">Expand game review</string>
+    <string name="game_review_collapse">Collapse game review</string>
+    <string name="game_review_accuracy_label">Accuracy</string>
+    <string name="game_review_key_moments_label">Key Moments</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_app_theme">App theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="settings_eval_bar_position">Evaluation bar position</string>
+    <string name="eval_bar_left_vertical">Left vertical</string>
+    <string name="eval_bar_top_horizontal">Top horizontal</string>
+    <string name="settings_board_theme">Board theme</string>
+    <string name="settings_board_theme_value">Classic Slate</string>
+    <string name="settings_piece_set">Piece set</string>
+    <string name="settings_piece_set_value">Cburnett Classic</string>
+    <string name="settings_section_engine">Chess Engine</string>
+    <string name="settings_engine_select">Local chess engine</string>
+    <string name="settings_engine_select_value">Stockfish 19 ready</string>
+    <string name="settings_engine_limits">Analysis depth &amp; time</string>
+    <string name="settings_engine_limits_value">Balanced • Depth 18 (1.5s)</string>
+    <string name="settings_section_credits">Credits &amp; Allowances</string>
+    <string name="settings_credits_row_title">Analysis credits &amp; rewarded ads</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle vertical evaluation bar accent on the left -->
+    <path
+        android:fillColor="#6A7B8C"
+        android:pathData="M34,30h5v24h-5z" />
+    <path
+        android:fillColor="#EDE8DC"
+        android:pathData="M34,54h5v24h-5z" />
+    <!-- Geometric Chess Knight silhouette on the right -->
+    <path
+        android:fillColor="#EDE8DC"
+        android:pathData="M45,72h27v6H45zM47,66h23l-2,-14c4,-5 5,-13 1,-20l-4,-6l-3,4l-5,-2l-9,8l-4,9l4,3l6,-3l2,3l-7,18z" />
+    <path
+        android:fillColor="#1E242B"
+        android:pathData="M55,41a2,2 0 1,0 4,0a2,2 0 1,0 -4,0z" />
+</vector>

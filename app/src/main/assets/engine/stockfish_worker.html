@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Stockfish 19 Lite Host</title>
+</head>
+<body>
+<script>
+  (function() {
+    var worker = null;
+    var engineModule = null;
+    var isInitialized = false;
+    var commandQueue = [];
+
+    function safeBridgeLine(line) {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.onEngineLine === "function") {
+          window.AndroidBridge.onEngineLine(String(line));
+        }
+      } catch (e) {
+        console.error("Bridge dispatch failed: " + e);
+      }
+    }
+
+    function safeBridgeError(err) {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.onEngineError === "function") {
+          window.AndroidBridge.onEngineError(String(err));
+        }
+      } catch (e) {
+        console.error("Bridge error dispatch failed: " + e);
+      }
+    }
+
+    function markEngineReady() {
+      if (isInitialized) return;
+      isInitialized = true;
+      console.log("Stockfish 19 Lite engine ready. Flushing " + commandQueue.length + " queued commands.");
+      while (commandQueue.length > 0) {
+        var cmd = commandQueue.shift();
+        try {
+          if (worker) {
+            worker.postMessage(cmd);
+          } else if (engineModule && typeof engineModule.processCommand === "function") {
+            engineModule.processCommand(cmd);
+          }
+        } catch (postEx) {
+          safeBridgeError("Error delivering queued command '" + cmd + "': " + postEx.message);
+        }
+      }
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.onEngineReady === "function") {
+          window.AndroidBridge.onEngineReady();
+        }
+      } catch (e) {
+        console.error("Bridge onEngineReady dispatch failed: " + e);
+      }
+    }
+
+    window.onerror = function(msg, url, lineNo, colNo, error) {
+      var errText = "Script error: " + msg + " at " + lineNo + ":" + colNo;
+      if (error && error.stack) {
+        errText += "\n" + error.stack;
+      }
+      safeBridgeError(errText);
+      return false;
+    };
+
+    window.addEventListener("unhandledrejection", function(event) {
+      var reason = event.reason ? (event.reason.message || event.reason.stack || event.reason) : "Unknown rejection";
+      safeBridgeError("Unhandled promise rejection: " + reason);
+    });
+
+    // Public command dispatcher invoked by Kotlin evaluateJavascript
+    window.sendCommand = function(command) {
+      try {
+        var trimmed = String(command).trim();
+        if (!trimmed) return;
+        if (isInitialized && worker) {
+          worker.postMessage(trimmed);
+        } else if (isInitialized && engineModule && typeof engineModule.processCommand === "function") {
+          engineModule.processCommand(trimmed);
+        } else {
+          // Engine not ready yet: buffer in queue instead of failing
+          console.log("Buffering command until Stockfish 19 Lite is ready: " + trimmed);
+          commandQueue.push(trimmed);
+        }
+      } catch (e) {
+        safeBridgeError("Failed to send command '" + command + "': " + e.message);
+      }
+    };
+
+    function startDirectScriptFallback() {
+      if (isInitialized) return;
+      try {
+        console.log("Starting Stockfish 19 Lite direct script fallback");
+        var script = document.createElement("script");
+        script.src = "stockfish-19-lite-single.js";
+        script.onload = function() {
+          var factory = script._exports || window.Stockfish;
+          if (typeof factory === "function") {
+            factory({
+              listener: function(line) {
+                safeBridgeLine(line);
+              }
+            }).then(function(engine) {
+              engineModule = engine;
+              console.log("Stockfish 19 Lite direct script engine initialized");
+              markEngineReady();
+            }).catch(function(err) {
+              safeBridgeError("Direct script module initialization failed: " + (err.message || err));
+            });
+          } else {
+            safeBridgeError("Stockfish factory function not found in loaded script");
+          }
+        };
+        script.onerror = function(err) {
+          safeBridgeError("Failed to load stockfish-19-lite-single.js directly: " + err);
+        };
+        document.head.appendChild(script);
+      } catch (e) {
+        safeBridgeError("Exception during direct script fallback: " + e.message);
+      }
+    }
+
+    function initEngine() {
+      // 1. Worker first (documented in Stockfish.js README)
+      try {
+        if (typeof Worker === "function") {
+          var w = new Worker("stockfish-19-lite-single.js");
+          w.onmessage = function(e) {
+            var data = typeof e === "string" ? e : e.data;
+            if (typeof data === "string") {
+              if (data.indexOf("\n") > -1) {
+                var lines = data.split("\n");
+                for (var i = 0; i < lines.length; i++) {
+                  if (lines[i].length > 0) {
+                    safeBridgeLine(lines[i]);
+                  }
+                }
+              } else {
+                safeBridgeLine(data);
+              }
+            }
+          };
+          w.onerror = function(err) {
+            if (!isInitialized) {
+              console.warn("Web Worker failed before ready, falling back to direct script: " + (err.message || err));
+              try { w.terminate(); } catch (_) {}
+              worker = null;
+              startDirectScriptFallback();
+            } else {
+              safeBridgeError("Web Worker error: " + (err.message || err.filename + ":" + err.lineno || err));
+            }
+          };
+          worker = w;
+          markEngineReady();
+          console.log("Stockfish 19 Lite Web Worker started");
+          return;
+        }
+      } catch (workerEx) {
+        console.warn("Worker instantiation failed, attempting direct script: " + workerEx.message);
+      }
+
+      // 2. Direct script fallback
+      startDirectScriptFallback();
+    }
+
+    // Launch engine initialization immediately on page load
+    initEngine();
+  })();
+</script>
+</body>
+</html>

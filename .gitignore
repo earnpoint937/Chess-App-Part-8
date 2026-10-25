@@ -1,0 +1,14 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.env
+app/src/main/jniLibs/**/libstockfish.so
+app/src/main/assets/*.nnue
+app/debug.keystore

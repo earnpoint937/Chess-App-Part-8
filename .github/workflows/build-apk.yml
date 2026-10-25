@@ -1,0 +1,81 @@
+name: Build Debug APK
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Debug APK
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Stockfish engines from source
+        run: |
+          set -ex
+          curl -fL -o src.tar.gz https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.tar.gz
+          tar -xzf src.tar.gz
+          export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          J="$GITHUB_WORKSPACE/app/src/main/jniLibs"
+          mkdir -p "$J/arm64-v8a" "$J/armeabi-v7a" "$GITHUB_WORKSPACE/app/src/main/assets"
+          cd Stockfish-sf_19/src
+          CXXFLAGS="-DNNUE_EMBEDDING_OFF" make -j2 build ARCH=armv8 COMP=ndk
+          llvm-strip -s -o "$J/arm64-v8a/libstockfish.so" stockfish
+          make clean
+          CXXFLAGS="-DNNUE_EMBEDDING_OFF" make -j2 build ARCH=armv7-neon COMP=ndk
+          llvm-strip -s -o "$J/armeabi-v7a/libstockfish.so" stockfish
+          cp nn-1a298aa575a0.nnue "$GITHUB_WORKSPACE/app/src/main/assets/"
+          ls -l "$J"/*/libstockfish.so "$GITHUB_WORKSPACE/app/src/main/assets/"
+
+      - name: Ensure Stockfish 19 Lite WebAssembly assets
+        run: |
+          set -e
+          ENGINE_DIR="app/src/main/assets/engine"
+          mkdir -p "$ENGINE_DIR"
+          JS_FILE="$ENGINE_DIR/stockfish-19-lite-single.js"
+          WASM_FILE="$ENGINE_DIR/stockfish-19-lite-single.wasm"
+          if [ ! -s "$JS_FILE" ]; then
+            echo "Downloading missing $JS_FILE..."
+            curl -fL -o "$JS_FILE" https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js
+          fi
+          if [ ! -s "$WASM_FILE" ]; then
+            echo "Downloading missing $WASM_FILE..."
+            curl -fL -o "$WASM_FILE" https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm
+          fi
+          if [ ! -s "$JS_FILE" ] || [ ! -s "$WASM_FILE" ]; then
+            echo "ERROR: Stockfish 19 Lite files ($JS_FILE or $WASM_FILE) are missing or empty!"
+            exit 1
+          fi
+          ls -l "$ENGINE_DIR"
+          sha256sum "$JS_FILE" "$WASM_FILE"
+
+      - name: Decode debug keystore
+        run: base64 -d app/debug-keystore.b64 > app/debug.keystore
+
+      - name: Build Debug APK with Gradle
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-analysis-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
